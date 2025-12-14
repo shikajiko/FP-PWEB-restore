@@ -1,0 +1,14 @@
+# Build vendor dependencies
+FROM composer:latest AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
+
+# XAMPP runtime
+FROM tomsik68/xampp:latest
+WORKDIR /opt/lampp/htdocs
+
+# Copy only vendor from build stage
+COPY --from=vendor /app/vendor /opt/lampp/htdocs/vendor
+
+EXPOSE 80 443

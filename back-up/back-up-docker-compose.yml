@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  fp-pweb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fp-pweb
+    ports:
+      - "8080:80"
+    volumes:
+      # Live-edit source code
+      - .:/opt/lampp/htdocs
+      # Prevent vendor from being overwritten by bind mount
+      - /opt/lampp/htdocs/vendor
+    environment:
+      APP_BASE_URL: "http://localhost:8080"
+
+      SMTP_HOST: "smtp.gmail.com"
+      SMTP_USER: "jam8pagi8@gmail.com"
+      SMTP_PASSWORD: ""
+      SMTP_PORT: "587"
+      SMTP_FROM_EMAIL: "jam8pagi8@gmail.com"
+      SMTP_FROM_NAME: "FP PWEB"
+
+      DB_DRIVER: "mysql"
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_NAME: "fp_pweb"
+      DB_USER: "fp_user"
+      DB_PASS: "fp_pass"
+    restart: unless-stopped
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    container_name: fp-pweb-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: "fp_pweb"
+      MYSQL_USER: "fp_user"
+      MYSQL_PASSWORD: "fp_pass"
+      MYSQL_ROOT_PASSWORD: "fp_root_pass"
+    ports:
+      - "3310:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
